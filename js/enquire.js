@@ -1,7 +1,8 @@
 /* =========================================================
    Mars Florals — enquiry form (vanilla JS)
    - Pre-selects the enquiry type from the link (?type=wedding)
-   - Shows wedding/event fields only when relevant
+   - Shows wedding/event fields only when relevant; weddings get
+     their own optional ceremony, reception and floral-product fields
    - Validates on submit, then live as the person fixes errors
    - Regex checks for email and Australian phone numbers
 
@@ -25,7 +26,6 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   // 04XX XXX XXX mobiles, 0X XXXX XXXX landlines, or +61 versions
   var AU_PHONE_RE = /^(?:\+?61|0)[2-478]\d{8}$/;
-  var MIN_MESSAGE = 20;
   var ENDPOINT = '/api/enquiry';
   var EMAIL_TO = 'marsflorals@outlook.com';
   var TIMEOUT_MS = 8000;
@@ -38,6 +38,9 @@
     var f = form.elements;
     var eventFields = form.querySelector('[data-event-fields]');
     var servicesMsg = form.querySelector('[data-services-msg]');
+    var eventOnly = form.querySelectorAll('[data-event-only]');
+    var weddingOnly = form.querySelectorAll('[data-wedding-only]');
+    var dateLabel = form.querySelector('[data-date-label]');
     var dateReq = form.querySelector('[data-date-req]');
     var dateMsg = form.querySelector('[data-date-msg]');
     var charCount = form.querySelector('[data-char-count]');
@@ -46,12 +49,35 @@
     var success = document.querySelector('[data-success]');
     var attempted = false;
 
+    /* ---------- link each error message to its field so screen readers read it ---------- */
+    form.querySelectorAll('.invalid-feedback').forEach(function (msg, i) {
+      var field = msg.parentElement.querySelector('input, select, textarea');
+      if (!field) return;
+      if (!msg.id) msg.id = 'err-' + (field.id || i);
+      var ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+      if (ids.indexOf(msg.id) === -1) ids.push(msg.id);
+      field.setAttribute('aria-describedby', ids.join(' '));
+    });
+
     /* ---------- helpers ---------- */
     function needsEventDetails() {
       return f.enquiryType.value === 'wedding' || f.enquiryType.value === 'event';
     }
+    function isWedding() {
+      return f.enquiryType.value === 'wedding';
+    }
+    function isEvent() {
+      return f.enquiryType.value === 'event';
+    }
+    // weddings ask for the date too, but it is optional for them
     function dateRequired() {
-      return needsEventDetails() || f.enquiryType.value === 'bouquet';
+      return isEvent() || f.enquiryType.value === 'bouquet';
+    }
+    function checkedValues(name) {
+      return Array.prototype.map.call(
+        form.querySelectorAll('input[name="' + name + '"]:checked'),
+        function (c) { return c.value; }
+      );
     }
     function setValid(el, ok) {
       el.classList.toggle('is-invalid', !ok);
@@ -66,8 +92,11 @@
     function updateTypeFields() {
       var show = needsEventDetails();
       eventFields.hidden = !show;
-      f.venue.required = show;
+      eventOnly.forEach(function (el) { el.hidden = !isEvent(); });
+      weddingOnly.forEach(function (el) { el.hidden = !isWedding(); });
+      f.venue.required = isEvent();
       f.budget.required = show;
+      dateLabel.textContent = isWedding() ? 'What date will your event be held?' : 'Date';
       dateReq.hidden = !dateRequired();
       if (attempted) validate();
     }
@@ -85,7 +114,7 @@
 
       results.push([f.enquiryType, setValid(f.enquiryType, f.enquiryType.value !== '')]);
 
-      // date: required for weddings, events and bouquets; never in the past
+      // date: required for events and bouquets (optional for weddings); never in the past
       var dateOk = true;
       if (f.eventDate.value) {
         dateOk = new Date(f.eventDate.value + 'T00:00:00') >= today();
@@ -97,20 +126,23 @@
       results.push([f.eventDate, setValid(f.eventDate, dateOk)]);
 
       if (needsEventDetails()) {
-        results.push([f.venue, setValid(f.venue, f.venue.value.trim().length > 0)]);
-        var g = f.guests.value;
-        results.push([f.guests, setValid(f.guests, g === '' || (Number(g) >= 1 && Number(g) <= 1000))]);
         results.push([f.budget, setValid(f.budget, f.budget.value !== '')]);
+      } else {
+        setValid(f.budget, true);
+      }
 
-        var ticked = form.querySelectorAll('input[name="services"]:checked').length > 0;
+      // venue and "what would you like" apply to events only
+      if (isEvent()) {
+        results.push([f.venue, setValid(f.venue, f.venue.value.trim().length > 0)]);
+        var ticked = checkedValues('services').length > 0;
         servicesMsg.hidden = ticked;
         results.push([form.querySelector('input[name="services"]'), ticked]);
       } else {
-        [f.venue, f.guests, f.budget].forEach(function (el) { setValid(el, true); });
+        setValid(f.venue, true);
         servicesMsg.hidden = true;
       }
 
-      results.push([f.message, setValid(f.message, f.message.value.trim().length >= MIN_MESSAGE)]);
+      results.push([f.message, setValid(f.message, f.message.value.trim().length > 0)]);
       results.push([f.consent, setValid(f.consent, f.consent.checked)]);
 
       var firstBad = results.find(function (r) { return !r[1]; });
@@ -119,10 +151,6 @@
 
     /* ---------- collect the data ---------- */
     function collect() {
-      var services = Array.prototype.map.call(
-        form.querySelectorAll('input[name="services"]:checked'),
-        function (c) { return c.value; }
-      );
       return {
         firstName: f.firstName.value.trim(),
         lastName: f.lastName.value.trim(),
@@ -130,10 +158,12 @@
         phone: f.phone.value.trim(),
         enquiryType: f.enquiryType.value,
         eventDate: f.eventDate.value,
-        venue: needsEventDetails() ? f.venue.value.trim() : '',
-        guests: needsEventDetails() ? f.guests.value : '',
+        venue: isEvent() ? f.venue.value.trim() : '',
+        ceremonyVenue: isWedding() ? f.ceremonyVenue.value.trim() : '',
+        receptionVenue: isWedding() ? f.receptionVenue.value.trim() : '',
         budget: needsEventDetails() ? f.budget.value : '',
-        services: needsEventDetails() ? services : [],
+        services: isEvent() ? checkedValues('services') : [],
+        weddingFlorals: isWedding() ? checkedValues('weddingFlorals') : [],
         message: f.message.value.trim(),
         source: f.source.value,
         consent: f.consent.checked
@@ -156,9 +186,11 @@
       add('Enquiry type', type);
       add('Date', date);
       add('Venue', d.venue);
-      add('Guests', d.guests);
+      add('Ceremony', d.ceremonyVenue);
+      add('Reception', d.receptionVenue);
       add('Budget', d.budget);
       add('Would like', d.services.join(', '));
+      add('Floral products', d.weddingFlorals.join(', '));
       add('Heard about us via', d.source);
       lines.push('', 'Message:', d.message);
       return 'mailto:' + EMAIL_TO +

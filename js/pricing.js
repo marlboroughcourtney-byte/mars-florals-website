@@ -23,7 +23,7 @@
         g.hidden = !(name === 'all' || g.dataset.group === name);
       });
       if (status) {
-        status.textContent = name === 'all' ? 'Showing all packages' : 'Showing ' + name + ' packages';
+        status.textContent = name === 'all' ? 'Showing all services' : 'Showing ' + name + ' services';
       }
     }
 
