@@ -1,19 +1,20 @@
 /* =========================================================
    Mars Florals — shared stylesheet
-   Brand: lime + blush + ink, berry accent.
+   Brand: colours from color-schemes/ — Yellow Green + Petal Frost + ink,
+   Dark Amaranth accent, Deep Teal hover.
    Type: Inter Tight (headings/UI), Newsreader (body), Caveat (handwritten accent)
    Layout: Bootstrap 5 grid + these brand overrides
    ========================================================= */
 
 :root {
-  --mf-lime: #DDF247;
-  --mf-blush: #F9DDE8;
-  --mf-blush-deep: #F2C6D6;
+  --mf-lime: #A7DB34;          /* Yellow Green */
+  --mf-blush: #FFE4EE;         /* Petal Frost */
+  --mf-blush-deep: #F6BCCE;    /* Soft Blossom */
   --mf-ink: #1A1A1A;
-  --mf-berry: #B0204F;
-  --mf-berry-dark: #8C1840;
+  --mf-berry: #78042A;         /* Dark Amaranth */
+  --mf-berry-dark: #477356;    /* Deep Teal (button hover) */
   --mf-grey: #5C5C5C;
-  --mf-line: #D8D8D8;
+  --mf-line: #EDD9DB;          /* Soft Blush */
   --mf-white: #FFFFFF;
 
   --mf-sans: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -27,9 +28,9 @@
   --bs-body-color: var(--mf-ink);
   --bs-body-bg: var(--mf-white);
   --bs-link-color-rgb: 26, 26, 26;
-  --bs-link-hover-color-rgb: 176, 32, 79;
+  --bs-link-hover-color-rgb: 120, 4, 42;
   --bs-border-radius: 0;
-  --bs-focus-ring-color: rgba(176, 32, 79, .35);
+  --bs-focus-ring-color: rgba(120, 4, 42, .35);
 }
 
 html { scroll-behavior: smooth; }
@@ -123,19 +124,25 @@ img { display: block; max-width: 100%; }
 /* ---------- Blush section ---------- */
 .mf-blush { background: var(--mf-blush); }
 .mf-portrait {
-  background: var(--mf-blush-deep); color: #5A3A46; aspect-ratio: 4 / 5;
+  background: var(--mf-blush-deep); color: var(--mf-berry); aspect-ratio: 4 / 5;
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem;
   font-family: var(--mf-sans); font-size: .875rem; text-transform: uppercase; letter-spacing: .04em;
 }
 
 /* ---------- Marquee filmstrip ---------- */
-.mf-filmstrip { height: clamp(220px, 26vw, 380px); overflow: hidden; background: var(--mf-ink); }
+.mf-filmstrip { position: relative; height: clamp(220px, 26vw, 380px); overflow: hidden; background: var(--mf-ink); }
 .mf-marquee { display: flex; height: 100%; width: max-content; animation: mf-slide 60s linear infinite; }
-.mf-marquee:hover { animation-play-state: paused; }
+.mf-marquee:hover, .mf-filmstrip:focus-within .mf-marquee, .mf-marquee.is-paused { animation-play-state: paused; }
+.mf-strip-toggle {
+  position: absolute; z-index: 2; right: var(--mf-gutter); bottom: 1rem; min-height: 44px;
+  font-family: var(--mf-sans); font-size: .8125rem; text-transform: uppercase; letter-spacing: .04em;
+  background: var(--mf-white); color: var(--mf-ink); border: 1px solid var(--mf-ink); border-radius: 999px; padding: .5rem 1rem;
+}
+.mf-strip-toggle:hover { background: var(--mf-ink); color: var(--mf-white); }
 .mf-marquee > div { display: flex; height: 100%; flex: none; }
 .mf-marquee img { height: 100%; width: auto; aspect-ratio: 3 / 4; object-fit: cover; flex: none; }
 @keyframes mf-slide { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-@media (prefers-reduced-motion: reduce) { .mf-marquee { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mf-marquee { animation: none; } .mf-strip-toggle { display: none; } }
 
 /* ---------- Page header (inner pages) ---------- */
 .mf-page-title { font-size: clamp(3rem, 9vw, 8.5rem); line-height: .88; letter-spacing: -.045em; margin: 0; }
@@ -173,6 +180,30 @@ img { display: block; max-width: 100%; }
   align-self: flex-start; font-family: var(--mf-sans); font-size: .75rem; text-transform: uppercase;
   letter-spacing: .06em; background: var(--mf-lime); padding: .25rem .6rem;
 }
+
+/* ---------- Pricing: service list ---------- */
+.mf-svc-head {
+  display: flex; justify-content: space-between; gap: 1rem;
+  font-family: var(--mf-sans); font-size: .875rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--mf-grey); border-bottom: 1px solid var(--mf-ink); padding-bottom: .5rem;
+}
+.mf-svc-list { list-style: none; margin: 0; padding: 0; }
+.mf-svc {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; row-gap: .25rem;
+  padding: 1rem 0; border-bottom: 1px solid var(--mf-line);
+}
+.mf-svc-name { font-family: var(--mf-sans); font-weight: 400; font-size: 1.25rem; margin: 0; letter-spacing: -.01em; }
+.mf-svc-unit { color: var(--mf-grey); font-size: 1rem; }
+.mf-svc-price { font-family: var(--mf-sans); font-size: 1.25rem; margin: 0; text-align: right; white-space: nowrap; }
+.mf-svc-from { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mf-grey); }
+.mf-svc-desc { grid-column: 1 / -1; margin: 0; color: var(--mf-grey); max-width: 60ch; }
+.mf-logistics { margin: 0; padding-left: 1.2rem; max-width: 70ch; }
+.mf-logistics li { margin-bottom: .5rem; }
+@media (max-width: 575.98px) {
+  .mf-svc { grid-template-columns: 1fr; }
+  .mf-svc-price { text-align: left; }
+}
+
 
 /* ---------- FAQ ---------- */
 .mf-faq .accordion-item { border: 0; border-bottom: 1px solid var(--mf-line); background: transparent; }

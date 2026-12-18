@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /maintenance.html
+
+Sitemap: https://www.marsflorals.com.au/sitemap.xml

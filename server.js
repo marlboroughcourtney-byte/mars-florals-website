@@ -23,7 +23,9 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8'
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -45,9 +47,9 @@ function validateEnquiry(d) {
   const phone = String(d.phone || '').replace(/[\s()-]/g, '');
   if (phone && !AU_PHONE_RE.test(phone)) errors.push('phone');
   if (!ENQUIRY_TYPES.includes(d.enquiryType)) errors.push('enquiryType');
-  if (String(d.message || '').trim().length < 20) errors.push('message');
+  if (!String(d.message || '').trim()) errors.push('message');
   if (d.consent !== true) errors.push('consent');
-  if ((d.enquiryType === 'wedding' || d.enquiryType === 'event') && !String(d.venue || '').trim()) {
+  if (d.enquiryType === 'event' && !String(d.venue || '').trim()) {
     errors.push('venue');
   }
   return errors;

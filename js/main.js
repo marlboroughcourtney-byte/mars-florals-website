@@ -4,6 +4,7 @@
    2. Adds a shadow line to the nav once the page scrolls
    3. Closes the mobile menu after a link is tapped
    4. Footer year
+   5. Pause / play button for the home page photo strip
    ========================================================= */
 (function () {
   'use strict';
@@ -49,10 +50,23 @@
     });
   }
 
+  /* ---------- 5. Photo strip pause button ---------- */
+  function stripToggle() {
+    var btn = document.querySelector('[data-strip-toggle]');
+    var strip = document.querySelector('[data-marquee]');
+    if (!btn || !strip) return;
+    btn.addEventListener('click', function () {
+      var paused = strip.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      btn.textContent = paused ? 'Play gallery' : 'Pause gallery';
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     highlightActiveNav();
     navScrollState();
     closeMenuOnTap();
     footerYear();
+    stripToggle();
   });
 })();
